@@ -1,11 +1,13 @@
+
 import {
   ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
-import { Candidate } from './candidate.entity';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
+
+import { Candidate } from './candidate.entity';
 import { CreateCandidateDto } from './dto/create-candidate.dto';
 import { UpdateCandidateDto } from './dto/update-candidate.dto';
 
@@ -16,16 +18,26 @@ export class CandidatesService {
     private readonly candidateRepository: Repository<Candidate>,
   ) {}
 
-  async create(dto: CreateCandidateDto): Promise<Candidate> {
+  private async ensureEmailIsUnique(
+    email: string,
+    excludeId?: number,
+  ): Promise<void> {
     const existingCandidate = await this.candidateRepository.findOne({
-      where: { email: dto.email },
+      where: { email },
     });
 
-    if (existingCandidate) {
-      throw new ConflictException('Candidate with this email already exists');
+    if (existingCandidate && existingCandidate.id !== excludeId) {
+      throw new ConflictException(
+        'Candidate with this email already exists',
+      );
     }
+  }
+
+  async create(dto: CreateCandidateDto): Promise<Candidate> {
+    await this.ensureEmailIsUnique(dto.email);
 
     const candidate = this.candidateRepository.create(dto);
+
     return this.candidateRepository.save(candidate);
   }
 
@@ -47,27 +59,27 @@ export class CandidatesService {
     return candidate;
   }
 
-  async update(id: number, dto: UpdateCandidateDto): Promise<Candidate> {
+  async update(
+    id: number,
+    dto: UpdateCandidateDto,
+  ): Promise<Candidate> {
     const candidate = await this.findOne(id);
 
     if (dto.email && dto.email !== candidate.email) {
-      const existingCandidate = await this.candidateRepository.findOne({
-        // eslint-disable-next-line @typescript-eslint/no-unsafe-assignment
-        where: { email: dto.email },
-      });
-
-      if (existingCandidate) {
-        throw new ConflictException('Candidate with this email already exists');
-      }
+      await this.ensureEmailIsUnique(dto.email, id);
     }
+
     Object.assign(candidate, dto);
+
     return this.candidateRepository.save(candidate);
   }
 
   async remove(id: number): Promise<void> {
     const candidate = await this.findOne(id);
+
     await this.candidateRepository.remove(candidate);
   }
+
   async removeAll(): Promise<void> {
     await this.candidateRepository.query(
       'TRUNCATE TABLE "candidates" RESTART IDENTITY',
