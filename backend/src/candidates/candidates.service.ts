@@ -1,4 +1,3 @@
-
 import {
   ConflictException,
   Injectable,
@@ -27,9 +26,7 @@ export class CandidatesService {
     });
 
     if (existingCandidate && existingCandidate.id !== excludeId) {
-      throw new ConflictException(
-        'Candidate with this email already exists',
-      );
+      throw new ConflictException('Candidate with this email already exists');
     }
   }
 
@@ -59,10 +56,7 @@ export class CandidatesService {
     return candidate;
   }
 
-  async update(
-    id: number,
-    dto: UpdateCandidateDto,
-  ): Promise<Candidate> {
+  async update(id: number, dto: UpdateCandidateDto): Promise<Candidate> {
     const candidate = await this.findOne(id);
 
     if (dto.email && dto.email !== candidate.email) {

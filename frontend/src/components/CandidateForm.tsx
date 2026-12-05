@@ -16,6 +16,14 @@ interface CandidateFormProps {
   onCancel?: () => void;
 }
 
+function renderFieldError(message?: string) {
+  if (!message) {
+    return null;
+  }
+
+  return <p className="error">{message}</p>;
+}
+
 function CandidateForm({
   onSubmit,
   initialData,
@@ -48,33 +56,25 @@ function CandidateForm({
           {...register("firstName")}
           placeholder="First Name"
         />
-        {errors.firstName?.message && (
-          <p className="error">{errors.firstName.message}</p>
-        )}
+        {renderFieldError(errors.firstName?.message)}
       </div>
 
       <div className="form-field">
         <label htmlFor="lastName">Last name</label>
         <input id="lastName" {...register("lastName")} />
-        {errors.lastName?.message && (
-          <p className="error">{errors.lastName.message}</p>
-        )}
+        {renderFieldError(errors.lastName?.message)}
       </div>
 
       <div className="form-field">
         <label htmlFor="email">Email</label>
         <input id="email" type="email" {...register("email")} />
-        {errors.email?.message && (
-          <p className="error">{errors.email.message}</p>
-        )}
+        {renderFieldError(errors.email?.message)}
       </div>
 
       <div className="form-field">
         <label htmlFor="phone">Phone</label>
         <input id="phone" type="tel" {...register("phone")} />
-        {errors.phone?.message && (
-          <p className="error">{errors.phone.message}</p>
-        )}
+        {renderFieldError(errors.phone?.message)}
       </div>
 
       <button type="submit">
