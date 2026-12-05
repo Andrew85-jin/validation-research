@@ -1,52 +1,69 @@
+
 import type { Candidate, CreateCandidate } from "../types/candidate";
 
 const API_URL = "http://localhost:3000/candidates";
 
+async function request<T>(
+  url: string,
+  errorMessage: string,
+  options?: RequestInit,
+): Promise<T> {
+  const response = await fetch(url, options);
+
+  if (!response.ok) {
+    throw new Error(errorMessage);
+  }
+
+  if (response.status === 204) {
+    return undefined as T;
+  }
+
+  return response.json() as Promise<T>;
+}
+
 export const candidateService = {
-  async getAll(): Promise<Candidate[]> {
-    const response = await fetch(API_URL);
-    if (!response.ok) {
-      throw new Error("Failed to fetch candidates");
-    }
-    return response.json();
+  getAll(): Promise<Candidate[]> {
+    return request<Candidate[]>(
+      API_URL,
+      "Failed to fetch candidates",
+    );
   },
 
-  async create(data: CreateCandidate): Promise<Candidate> {
-    const response = await fetch(API_URL, {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
+  create(data: CreateCandidate): Promise<Candidate> {
+    return request<Candidate>(
+      API_URL,
+      "Failed to create candidate",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
       },
-      body: JSON.stringify(data),
-    });
-    if (!response.ok) {
-      throw new Error("Failed to create candidate");
-    }
-    return response.json();
+    );
   },
 
-  async update(id: number, data: CreateCandidate): Promise<Candidate> {
-    const response = await fetch(`${API_URL}/${id}`, {
-      method: "PATCH",
-      headers: {
-        "Content-Type": "application/json",
+  update(id: number, data: CreateCandidate): Promise<Candidate> {
+    return request<Candidate>(
+      `${API_URL}/${id}`,
+      "Failed to update candidate",
+      {
+        method: "PATCH",
+        headers: {
+          "Content-Type": "application/json",
+        },
+        body: JSON.stringify(data),
       },
-      body: JSON.stringify(data),
-    });
-
-    if (!response.ok) {
-      throw new Error("Failed to update candidate");
-    }
-
-    return response.json();
+    );
   },
 
-  async delete(id: number): Promise<void> {
-    const response = await fetch(`${API_URL}/${id}`, {
-      method: "DELETE",
-    });
-    if (!response.ok) {
-      throw new Error("Failed to delete candidate");
-    }
+  delete(id: number): Promise<void> {
+    return request<void>(
+      `${API_URL}/${id}`,
+      "Failed to delete candidate",
+      {
+        method: "DELETE",
+      },
+    );
   },
 };
