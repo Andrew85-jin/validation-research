@@ -67,55 +67,67 @@ function App() {
     };
   }, []);
 
-  const handleCreate = async (data: CandidateFormData) => {
+  const executeAction = async <T,>(
+    action: () => Promise<T>,
+    errorMessage: string,
+    onSuccess: (result: T) => void,
+  ): Promise<void> => {
+    setError(null);
+
     try {
-      setError(null);
-
-      const newCandidate = await candidateService.create(
-        normalizeCandidateData(data),
-      );
-
-      setCandidates((prev) => [...prev, newCandidate]);
+      const result = await action();
+      onSuccess(result);
     } catch {
-      setError("Failed to create candidate. Check the email for duplicates.");
+      setError(errorMessage);
     }
+  };
+
+  const handleCreate = async (data: CandidateFormData) => {
+    await executeAction(
+      () => candidateService.create(normalizeCandidateData(data)),
+      "Failed to create candidate. Check the email for duplicates.",
+      (newCandidate) => {
+        setCandidates((prev) => [...prev, newCandidate]);
+      },
+    );
   };
 
   const handleUpdate = async (data: CandidateFormData) => {
-    if (!editingCandidate) return;
-
-    try {
-      setError(null);
-
-      const updatedCandidate = await candidateService.update(
-        editingCandidate.id,
-        normalizeCandidateData(data),
-      );
-
-      setCandidates((prev) =>
-        prev.map((candidate) =>
-          candidate.id === updatedCandidate.id ? updatedCandidate : candidate,
-        ),
-      );
-
-      setEditingCandidate(null);
-    } catch {
-      setError("Failed to update candidate. Check the email for duplicates.");
+    if (!editingCandidate) {
+      return;
     }
+
+    await executeAction(
+      () =>
+        candidateService.update(
+          editingCandidate.id,
+          normalizeCandidateData(data),
+        ),
+      "Failed to update candidate. Check the email for duplicates.",
+      (updatedCandidate) => {
+        setCandidates((prev) =>
+          prev.map((candidate) =>
+            candidate.id === updatedCandidate.id
+              ? updatedCandidate
+              : candidate,
+          ),
+        );
+
+        setEditingCandidate(null);
+      },
+    );
   };
 
   const handleDelete = async (id: number) => {
-    try {
-      setError(null);
-
-      await candidateService.delete(id);
-
-      setCandidates((prev) =>
-        prev.filter((candidate) => candidate.id !== id),
-      );
-    } catch {
-      setError("Failed to delete candidate");
-    }
+    await executeAction(
+      () => candidateService.delete(id),
+      "Failed to delete candidate",
+      () => {
+        setCandidates((prev) =>
+          prev.filter((candidate) => candidate.id !== id),
+        );
+      },
+    );
   };
 
   const handleCancelEdit = () => {
