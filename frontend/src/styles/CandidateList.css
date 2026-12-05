@@ -1,0 +1,36 @@
+.candidate-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.candidate-card {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 16px;
+  border: 1px solid #ddd;
+  border-radius: 8px;
+}
+
+.candidate-card h3 {
+  margin: 0 0 8px;
+}
+
+.candidate-card p {
+  margin: 4px 0;
+}
+
+.candidate-card button {
+  padding: 8px 14px;
+  border: none;
+  border-radius: 6px;
+  background: #dc2626;
+  color: white;
+  cursor: pointer;
+}
+
+.empty-message {
+  color: #777;
+  text-align: center;
+}

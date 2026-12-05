@@ -1,0 +1,23 @@
+
+.app {
+  max-width: 800px;
+  margin: 40px auto;
+  padding: 24px;
+}
+
+.app h1 {
+  text-align: center;
+  margin-bottom: 32px;
+}
+
+.app section {
+  margin-bottom: 32px;
+}
+
+.app h2 {
+  margin-bottom: 16px;
+}
+
+.error-message {
+  color: #d32f2f;
+}
